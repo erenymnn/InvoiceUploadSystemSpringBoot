@@ -1,6 +1,7 @@
 package com.erenyaman.dto;
 
 
+import com.erenyaman.entites.Items;
 import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -9,25 +10,25 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class DtoInvoiceItems {
    @Id
    @GeneratedValue(strategy = GenerationType.IDENTITY)
-   private Long id;
+   private Integer id;
 
-   @Column(name = "invoice_id")
-    private Long invoice_id;
 
-   @Column(name="item_id")
-    private Long item_id;
+    @Column(name = "productQuantity")
+    private Integer productQuantity;
 
-   @Column(name = "quantity")
-    private Long quantity;
+    @Column(name ="productTotalPrice")
+    private Double productTotalPrice;
 
-   @Column(name="total")
-    private double total;
+    private DtoItems item;
 
 
 }

@@ -1,7 +1,6 @@
 package com.erenyaman.dto;
 
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -10,21 +9,22 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class DtoInvoicesIU {
- @NotEmpty(message = "Name field cannot be left blank!")
-  @Size(min = 5, max = 5 ,message = "The firstName field must be at least 5 characters and at most 5 characters.")
-   private String series;
 
-   @Size(min = 10, max =10,message ="The firstName field must be at least 10 characters and at most 10 characters." )
-   private Long Invoice;
-
-   @NotEmpty(message = "Name field cannot be left blank!")
-   private int customer_id;
-
-   private int discount;
-
-   @NotEmpty(message = "Name field cannot be left blank!")
-   private int total;
+    @NotNull(message = "Series field cannot be null!")     // null olamaz ama "" olabilir demek bu
+    @Size(min = 5, max = 5, message = "Series must be exactly 5 characters.")
+    private String series;
 
 
+    @NotNull(message = "Invoice field cannot be null!")
+    @Min(value = 1000000000L, message = "Invoice must be exactly 10 digits.")
+    @Max(value = 9999999999L, message = "Invoice must be exactly 10 digits.")
+    private Long invoice;
+
+
+    private Double discount;
+  // @NotEmpty / null veya "" olamaz boş olamaz asla
+    @NotNull(message = "Total cannot be null!")
+    @Min(value = 0, message = "Total must be greater than or equal to 0.")
+    private Double totalBeforediscount;
 
 }

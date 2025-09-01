@@ -13,15 +13,21 @@ import lombok.NoArgsConstructor;
 public class InvoiceItems {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
-    @Column(name="quantity")
-    private int quantity;
 
-    @Column(name="total")
-    private double total;
 
-    @OneToOne
+    @Column(name="productQuantity")
+    private Integer productQuantity;
+
+    @Column(name="productTotal")
+    private Double productTotal;
+
+    @ManyToOne
+    @JoinColumn(name = "invoice_id")
+    private Invoices invoice;
+
+    @ManyToOne
     private Items item;
 
 

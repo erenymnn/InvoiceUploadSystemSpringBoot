@@ -10,13 +10,15 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class DtoCustomer { //onetomany invoice bağlıcam
+public class DtoCustomer {//onetomany invoice bağlıcam
 
-    private Long tckn;
+    private Integer id;
+
+    private String tckn;
 
     private String first_name;
 
     private String last_name;
 
-    private List<DtoInvoices> dto_invoices= new ArrayList<>();
+    private List<DtoInvoices> invoices= new ArrayList<>();
 }

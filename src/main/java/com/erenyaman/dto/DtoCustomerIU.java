@@ -1,21 +1,19 @@
 package com.erenyaman.dto;
 
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.Size;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.*;
+import lombok.Data;
 
+@Data
 public class DtoCustomerIU {
 
-    @NotEmpty(message = "Name field cannot be left blank!")
-    private Long id;
+    @NotNull(message = "TCKN cannot be null")
+    @Size(min = 11, max = 11, message = "TCKN must be exactly 11 characters")
+    private String tckn;
 
-    @NotEmpty(message = "Name field cannot be left blank!")
-    @Size(min = 11, max =11,message ="The firstName field must be at least 10 characters and at most 10 characters." )
-    private Long tckn;
-
-    @NotEmpty(message = "Name field cannot be left blank!")
+    @NotEmpty(message = "First name cannot be left blank!")
     private String first_name;
 
-    @NotEmpty(message = "Name field cannot be left blank!")
+    @NotEmpty(message = "Last name cannot be left blank!")
     private String last_name;
-
 }

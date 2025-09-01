@@ -1,6 +1,7 @@
 package com.erenyaman.entites;
 
 import com.erenyaman.dto.DtoInvoices;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -17,17 +18,18 @@ public class Customers {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
-    @Column(name = "firstName")
-    private String firstName;
+    @Column(name = "first_name")
+    private String first_name;
 
-    @Column(name="lastName")
-    private String lastName;
+    @Column(name = "last_name")
+    private String last_name;
 
     @Column(name = "tckn")
-    private Long tckn;
+    private String tckn;
 
-    @OneToMany
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true) // bu ile ilişkili yerler silinir örnegin customer id 1 sildiginde ona baglı invoice ve invoiceitemslar silinir.
     private List<Invoices> invoices;
+
 }

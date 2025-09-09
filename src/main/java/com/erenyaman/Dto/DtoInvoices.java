@@ -1,6 +1,5 @@
-package com.erenyaman.dto;
+package com.erenyaman.Dto;
 
-import com.erenyaman.entites.Customers;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

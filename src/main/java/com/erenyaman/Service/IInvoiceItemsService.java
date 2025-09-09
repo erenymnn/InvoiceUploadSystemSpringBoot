@@ -1,20 +1,19 @@
 package com.erenyaman.Service;
 
-import com.erenyaman.dto.DtoInvoiceItems;
-import com.erenyaman.dto.DtoInvoiceItemsIU;
+import com.erenyaman.Dto.DtoInvoiceItems;
+import com.erenyaman.Dto.DtoInvoiceItemsIU;
 
 import java.util.List;
 
 public interface IInvoiceItemsService {
 
-    public DtoInvoiceItems saveInvoiceItems(DtoInvoiceItemsIU invoiceItems);
+    DtoInvoiceItems saveInvoiceItems(DtoInvoiceItemsIU invoiceItemsIU, String series);
 
-    public List<DtoInvoiceItems> getAllInvoiceItems();
+    List<DtoInvoiceItems> getAllInvoiceItems();
 
-    public DtoInvoiceItems getInvoiceItemsById(Integer id);
+    DtoInvoiceItems getInvoiceItemsBySeries(String series);
 
-    public void deleteInvoiceItems(Integer id);
+    void deleteInvoiceItems(String series);
 
-    public DtoInvoiceItems updateInvoiceItems(Integer id,DtoInvoiceItemsIU dtoStudentIU);
-
+    DtoInvoiceItems updateInvoiceItems(String series, DtoInvoiceItemsIU dtoInvoiceItemsIU);
 }

@@ -1,7 +1,6 @@
-package com.erenyaman.dto;
+package com.erenyaman.Dto;
 
 
-import com.erenyaman.entites.Items;
 import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -28,7 +27,7 @@ public class DtoInvoiceItems {
     @Column(name ="productTotalPrice")
     private Double productTotalPrice;
 
-    private DtoItems item;
+    private List<DtoItems> item = new ArrayList<>();
 
 
 }

@@ -1,10 +1,9 @@
 package com.erenyaman.Controller.impl;
 
 import com.erenyaman.Controller.ICustomerController;
-import com.erenyaman.Repository.CustomersRepository;
 import com.erenyaman.Service.ICustomerService;
-import com.erenyaman.dto.DtoCustomer;
-import com.erenyaman.dto.DtoCustomerIU;
+import com.erenyaman.Dto.DtoCustomer;
+import com.erenyaman.Dto.DtoCustomerIU;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -23,28 +22,34 @@ public class CustomerControllerImpl implements ICustomerController {
     public List<DtoCustomer> getAllCustomers() {
         return customerService.getAllCustomers();
     }
-
+//Mantık: Entity’yi direkt dönmüyoruz, DTO ile client’a sadece gerekli alanları veriyoruz.
+    //@RequestBody: Gelen JSON verisini DTO’ya map eder (DtoCustomerIU).
+    //@valid (örneğin TCKN uzunluğu, boş isim kontrolü). yapar. kısıtlamalrı kontrol eder.→ DTO üzerinde doğrulama yapılır, yanlış veri girilirse Spring otomatik hata döner.
     @PostMapping("/save")
     @Override
     public DtoCustomer saveCustomer(@RequestBody @Valid DtoCustomerIU dtoCustomerIU) {
         return customerService.saveCustomer(dtoCustomerIU);
     }
 
-    @GetMapping("/list/{id}")
+    // TCKN ile çağırma
+    @GetMapping("/detail/{tckn}")
     @Override
-    public DtoCustomer getCustomerById(@PathVariable(name = "id") Integer id) {
-        return customerService.getCustomerById(id);
+    public DtoCustomer getCustomerByTckn(@PathVariable("tckn") String tckn) {
+        return customerService.getCustomerByTckn(tckn);
     }
 
-    @PutMapping("/update/{id}")
+    // TCKN ile güncelleme
+    @PutMapping("/update/{tckn}")
     @Override
-    public DtoCustomer updateCustomer(@PathVariable(name = "id") Integer id,@RequestBody DtoCustomerIU dtoCustomerIU) {
-        return customerService.updateCustomer(id,dtoCustomerIU);
+    public DtoCustomer updateCustomerByTckn(@PathVariable("tckn") String tckn,
+                                            @RequestBody DtoCustomerIU dtoCustomerIU) {
+        return customerService.updateCustomerByTckn(tckn, dtoCustomerIU);
     }
 
-    @DeleteMapping("/delete/{id}")
+    // TCKN ile silme
+    @DeleteMapping("/delete/{tckn}")
     @Override
-    public void deleteCustomer(@PathVariable(name = "id") Integer id) {
-      customerService.deleteCustomer(id);
+    public void deleteCustomerByTckn(@PathVariable("tckn") String tckn) {
+        customerService.deleteCustomerByTckn(tckn);
     }
 }

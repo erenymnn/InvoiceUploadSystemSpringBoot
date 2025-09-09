@@ -1,18 +1,24 @@
 package com.erenyaman.Controller;
 
-import com.erenyaman.dto.DtoInvoiceItems;
-import com.erenyaman.dto.DtoInvoiceItemsIU;
+import com.erenyaman.Dto.DtoInvoiceItems;
+import com.erenyaman.Dto.DtoInvoiceItemsIU;
 
 import java.util.List;
 
 public interface IInvoiceItemsControlller {
-    public DtoInvoiceItems saveInvoiceItems(DtoInvoiceItemsIU invoiceItems);
 
-    public List<DtoInvoiceItems> getAllInvoiceItems();
+    // Yeni InvoiceItems ekleme, hangi fatura(series) ile ilişkili olduğu belirtiliyor
+    DtoInvoiceItems saveInvoiceItems(DtoInvoiceItemsIU invoiceItemsIU, String series);
 
-    public DtoInvoiceItems getInvoiceItemsById(Integer id);
+    // Tüm invoiceItems listesi, item boş gelecek
+    List<DtoInvoiceItems> getAllInvoiceItems();
 
-    public void deleteInvoiceItems(Integer id);
+    // Belirli bir series için invoiceItems, item dolu gelecek
+    DtoInvoiceItems getInvoiceItemsBySeries(String series);
 
-    public DtoInvoiceItems updateInvoiceItems(Integer id,DtoInvoiceItemsIU dtoStudentIU);
+    // Series üzerinden silme
+    void deleteInvoiceItems(String series);
+
+    // Series üzerinden güncelleme
+    DtoInvoiceItems updateInvoiceItems(String series, DtoInvoiceItemsIU dtoInvoiceItemsIU);
 }

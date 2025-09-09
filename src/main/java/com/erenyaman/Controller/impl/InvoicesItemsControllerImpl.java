@@ -2,8 +2,8 @@ package com.erenyaman.Controller.impl;
 
 import com.erenyaman.Controller.IInvoiceItemsControlller;
 import com.erenyaman.Service.IInvoiceItemsService;
-import com.erenyaman.dto.DtoInvoiceItems;
-import com.erenyaman.dto.DtoInvoiceItemsIU;
+import com.erenyaman.Dto.DtoInvoiceItems;
+import com.erenyaman.Dto.DtoInvoiceItemsIU;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -17,33 +17,40 @@ public class InvoicesItemsControllerImpl implements IInvoiceItemsControlller {
     @Autowired
     private IInvoiceItemsService invoiceItemsService;
 
-    @PostMapping(path = "/save")
+    // Yeni invoiceItems ekle (series ile ilişkilendir)
+    @PostMapping(path = "/save/{series}")
     @Override
-    public DtoInvoiceItems saveInvoiceItems(@RequestBody @Valid DtoInvoiceItemsIU dtoInvoiceItemsIU) {
-        return invoiceItemsService.saveInvoiceItems(dtoInvoiceItemsIU);
+    public DtoInvoiceItems saveInvoiceItems(@RequestBody @Valid DtoInvoiceItemsIU dtoInvoiceItemsIU,
+                                            @PathVariable("series") String series) {
+        return invoiceItemsService.saveInvoiceItems(dtoInvoiceItemsIU, series);
     }
 
+    // Tüm invoiceItems listesi, item boş
     @GetMapping(path = "/list")
     @Override
     public List<DtoInvoiceItems> getAllInvoiceItems() {
         return invoiceItemsService.getAllInvoiceItems();
     }
 
-    @GetMapping(path = "/list/{id}")
+    // Belirli series için invoiceItems, item dolu
+    @GetMapping(path = "/detail/{series}")
     @Override
-    public DtoInvoiceItems getInvoiceItemsById(@PathVariable(name = "id") Integer id) {
-        return invoiceItemsService.getInvoiceItemsById(id);
+    public DtoInvoiceItems getInvoiceItemsBySeries(@PathVariable("series") String series) {
+        return invoiceItemsService.getInvoiceItemsBySeries(series);
     }
 
-    @DeleteMapping("/delete/{id}")
+    // Series ile silme
+    @DeleteMapping("/delete/{series}")
     @Override
-    public void deleteInvoiceItems(@PathVariable (name = "id") Integer id) {
-   invoiceItemsService.deleteInvoiceItems(id);
+    public void deleteInvoiceItems(@PathVariable("series") String series) {
+        invoiceItemsService.deleteInvoiceItems(series);
     }
 
-    @PutMapping(path = "/update/{id}")
+    // Series ile güncelleme
+    @PutMapping(path = "/update/{series}")
     @Override
-    public DtoInvoiceItems updateInvoiceItems(@PathVariable(name = "id")Integer id, @RequestBody DtoInvoiceItemsIU dtoInvoiceItemsIU) {
-        return invoiceItemsService.updateInvoiceItems(id, dtoInvoiceItemsIU);
+    public DtoInvoiceItems updateInvoiceItems(@PathVariable("series") String series,
+                                              @RequestBody DtoInvoiceItemsIU dtoInvoiceItemsIU) {
+        return invoiceItemsService.updateInvoiceItems(series, dtoInvoiceItemsIU);
     }
 }

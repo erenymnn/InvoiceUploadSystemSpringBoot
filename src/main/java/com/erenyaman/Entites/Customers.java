@@ -1,7 +1,5 @@
-package com.erenyaman.entites;
+package com.erenyaman.Entites;
 
-import com.erenyaman.dto.DtoInvoices;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -9,7 +7,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-@Entity
+@Entity // bu sınıfın veritabanı tablosuna karşılık geldigini soyluyor
 @Table(name = "customers")
 @Data
 @NoArgsConstructor
@@ -30,6 +28,6 @@ public class Customers {
     private String tckn;
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true) // bu ile ilişkili yerler silinir örnegin customer id 1 sildiginde ona baglı invoice ve invoiceitemslar silinir.
-    private List<Invoices> invoices;
+    private List<Invoices> invoices; // müşteriye baglı tüm faturaları tutan liste
 
 }

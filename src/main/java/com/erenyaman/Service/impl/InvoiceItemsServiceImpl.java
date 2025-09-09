@@ -1,13 +1,17 @@
 package com.erenyaman.Service.impl;
 
+import com.erenyaman.Exception.BusinessException;
+import com.erenyaman.Exception.ErrorCode;
 import com.erenyaman.Repository.InvoiceItemsRepository;
+import com.erenyaman.Repository.InvoicesRepository;
 import com.erenyaman.Repository.ItemsRepository;
 import com.erenyaman.Service.IInvoiceItemsService;
-import com.erenyaman.dto.DtoInvoiceItems;
-import com.erenyaman.dto.DtoInvoiceItemsIU;
-import com.erenyaman.dto.DtoItems;
-import com.erenyaman.entites.InvoiceItems;
-import com.erenyaman.entites.Items;
+import com.erenyaman.Dto.DtoInvoiceItems;
+import com.erenyaman.Dto.DtoInvoiceItemsIU;
+import com.erenyaman.Dto.DtoItems;
+import com.erenyaman.Entites.InvoiceItems;
+import com.erenyaman.Entites.Invoices;
+import com.erenyaman.Entites.Items;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,146 +24,121 @@ import java.util.Optional;
 @Service
 public class InvoiceItemsServiceImpl implements IInvoiceItemsService {
 
-
     @Autowired
     private InvoiceItemsRepository invoiceItemsRepository;
+
     @Autowired
     private ItemsRepository itemsRepository;
 
+    @Autowired
+    private InvoicesRepository invoicesRepository;
+
     @Override
-    public DtoInvoiceItems saveInvoiceItems(DtoInvoiceItemsIU invoiceItemsIU) {
-        DtoInvoiceItems dtoInvoiceItems = new DtoInvoiceItems();
+    public DtoInvoiceItems saveInvoiceItems(DtoInvoiceItemsIU dtoInvoiceItemsIU, String series) {
+        Optional<Invoices> invoiceOpt = invoicesRepository.findBySeries(series);
+        if (invoiceOpt.isEmpty()) {
+            throw new BusinessException(ErrorCode.INVOICE_ITEM_INVOICE_NOT_FOUND);
+        }
+        Invoices invoice = invoiceOpt.get();
+
         InvoiceItems invoiceItem = new InvoiceItems();
+        invoiceItem.setInvoice(invoice);
+        invoiceItem.setProductQuantity(dtoInvoiceItemsIU.getProductQuantity());
 
-        // Basit alanları kopyala
-        BeanUtils.copyProperties(invoiceItemsIU, invoiceItem);
-
-        // Item ilişkisini ayarla
-        if(invoiceItemsIU.getItemId() != null) {
-            Items item = itemsRepository.findById(invoiceItemsIU.getItemId()).orElse(null);
+        if (dtoInvoiceItemsIU.getItemId() != null) {
+            Optional<Items> itemOpt = itemsRepository.findById(dtoInvoiceItemsIU.getItemId());
+            if (itemOpt.isEmpty()) {
+                throw new BusinessException(ErrorCode.ITEM_NOT_FOUND);
+            }
+            Items item = itemOpt.get();
             invoiceItem.setItem(item);
+            invoiceItem.setProductTotalPrice(item.getPrice() * dtoInvoiceItemsIU.getProductQuantity());
         }
 
-        // Toplam fiyatı ayarla
-        invoiceItem.setProductTotal(invoiceItem.getItem().getPrice() * invoiceItem.getProductQuantity());
-
-        // Kaydet
-        InvoiceItems savedInvoiceItem = invoiceItemsRepository.save(invoiceItem);
-        dtoInvoiceItems.setProductTotalPrice(invoiceItem.getItem().getPrice() * invoiceItem.getProductQuantity());
-        // DTO'ya kopyala
-        BeanUtils.copyProperties(savedInvoiceItem, dtoInvoiceItems);
-
-        // Item'ı manuel DTO'ya set et
-        if(savedInvoiceItem.getItem() != null) {
-            DtoItems dtoItem = new DtoItems();
-            BeanUtils.copyProperties(savedInvoiceItem.getItem(), dtoItem);
-            dtoInvoiceItems.setItem(dtoItem);
-        }
-
-        return dtoInvoiceItems;
+        InvoiceItems saved = invoiceItemsRepository.save(invoiceItem);
+        return mapToDto(saved);
     }
-
 
     @Override
     public List<DtoInvoiceItems> getAllInvoiceItems() {
-       List<DtoInvoiceItems> dtoInvoiceItemsList = new ArrayList<>();
-       List<InvoiceItems> invoiceItemsList = invoiceItemsRepository.findAll();
-
-
-       for (InvoiceItems invoiceItem : invoiceItemsList) {
-           DtoInvoiceItems dtoInvoiceItems = new DtoInvoiceItems();
-           BeanUtils.copyProperties(invoiceItem,dtoInvoiceItems);
-
-           if (invoiceItem.getItem() != null) {
-               DtoItems dtoItem = new DtoItems();
-               BeanUtils.copyProperties(invoiceItem.getItem(), dtoItem);
-               dtoInvoiceItems.setItem(dtoItem);
-           }
-
-           dtoInvoiceItems.setProductTotalPrice(invoiceItem.getItem().getPrice() * invoiceItem.getProductQuantity());
-           dtoInvoiceItemsList.add(dtoInvoiceItems);
-
-
-       }
-       return dtoInvoiceItemsList;
+        List<InvoiceItems> invoiceItemsList = invoiceItemsRepository.findAll();
+        List<DtoInvoiceItems> dtoList = new ArrayList<>();
+        for (InvoiceItems item : invoiceItemsList) {
+            dtoList.add(mapToDto(item));
+        }
+        return dtoList;
     }
 
     @Override
-    public DtoInvoiceItems getInvoiceItemsById(Integer id) { //burada sorun var
-        DtoInvoiceItems dtoInvoiceItems = new DtoInvoiceItems();
-        DtoItems dtoItems = new DtoItems();
-
-        Optional<InvoiceItems> optional = invoiceItemsRepository.findById(id);
-        if(optional.isEmpty()) {
-            return null;
+    public DtoInvoiceItems getInvoiceItemsBySeries(String series) {
+        List<InvoiceItems> itemsList = invoiceItemsRepository.findAll();
+        for (InvoiceItems item : itemsList) {
+            if (item.getInvoice() != null && series.equals(item.getInvoice().getSeries())) {
+                return mapToDto(item);
+            }
         }
-        InvoiceItems invoiceItems = optional.get();
-        Items item = optional.get().getItem();
-        dtoInvoiceItems.setProductTotalPrice( invoiceItems.getItem().getPrice() *invoiceItems.getProductQuantity());
-        BeanUtils.copyProperties(invoiceItems, dtoInvoiceItems);
-        BeanUtils.copyProperties(item,dtoItems);
-
-
-        dtoInvoiceItems.setItem(dtoItems);
-
-        return dtoInvoiceItems;
-
-
+        throw new BusinessException(ErrorCode.INVOICE_ITEM_NOT_FOUND);
     }
 
     @Override
     @Transactional
-    public void deleteInvoiceItems(Integer id) {
-        Optional<InvoiceItems> optional = invoiceItemsRepository.findById(id);
-        if (optional.isPresent()) {
-            InvoiceItems invoiceItem = optional.get();
-            invoiceItemsRepository.delete(invoiceItem);
+    public void deleteInvoiceItems(String series) {
+        List<InvoiceItems> itemsList = invoiceItemsRepository.findAll();
+        boolean deleted = false;
+        for (InvoiceItems item : itemsList) {
+            if (item.getInvoice() != null && series.equals(item.getInvoice().getSeries())) {
+                invoiceItemsRepository.delete(item);
+                deleted = true;
+            }
+        }
+        if (!deleted) {
+            throw new BusinessException(ErrorCode.INVOICE_ITEM_DELETE_NOT_FOUND);
         }
     }
 
     @Override
-    public DtoInvoiceItems updateInvoiceItems(Integer id, DtoInvoiceItemsIU dtoInvoiceItemsIU) {
-        Optional<InvoiceItems> optional = invoiceItemsRepository.findById(id);
-
-        if (optional.isPresent()) {
-            InvoiceItems dbInvoiceItems = optional.get();
-
-            // Alanları güncelle
-            dbInvoiceItems.setProductQuantity(dtoInvoiceItemsIU.getProductQuantity());
-
-            // Item ilişkisini güncelle
-            if (dtoInvoiceItemsIU.getItemId() != null) {
-                Items item = itemsRepository.findById(dtoInvoiceItemsIU.getItemId())
-                        .orElseThrow(() -> new RuntimeException("Item not found"));
-                dbInvoiceItems.setItem(item);
+    @Transactional
+    public DtoInvoiceItems updateInvoiceItems(String series, DtoInvoiceItemsIU dtoInvoiceItemsIU) {
+        List<InvoiceItems> itemsList = invoiceItemsRepository.findAll();
+        InvoiceItems dbItem = null;
+        for (InvoiceItems item : itemsList) {
+            if (item.getInvoice() != null && series.equals(item.getInvoice().getSeries())) {
+                dbItem = item;
+                break;
             }
-
-            // Total hesapla
-            double total = dbInvoiceItems.getItem().getPrice() * dbInvoiceItems.getProductQuantity();
-            dbInvoiceItems.setProductTotal(total);
-
-            // Kaydet
-            InvoiceItems updatedInvoiceItems = invoiceItemsRepository.save(dbInvoiceItems);
-
-            // DTO'ya çevir
-            DtoInvoiceItems dto = new DtoInvoiceItems();
-            BeanUtils.copyProperties(updatedInvoiceItems, dto);
-
-            // DTO içinde item set et
-            if (updatedInvoiceItems.getItem() != null) {
-                DtoItems dtoItem = new DtoItems();
-                BeanUtils.copyProperties(updatedInvoiceItems.getItem(), dtoItem);
-                dto.setItem(dtoItem);
-            }
-
-            // DTO içinde total set et
-            dto.setProductTotalPrice(total);
-
-            return dto;
         }
 
-        return null;
+        if (dbItem == null) {
+            throw new BusinessException(ErrorCode.INVOICE_ITEM_NOT_FOUND);
+        }
+
+        dbItem.setProductQuantity(dtoInvoiceItemsIU.getProductQuantity());
+
+        if (dtoInvoiceItemsIU.getItemId() != null) {
+            Optional<Items> itemOpt = itemsRepository.findById(dtoInvoiceItemsIU.getItemId());
+            if (itemOpt.isEmpty()) {
+                throw new BusinessException(ErrorCode.ITEM_NOT_FOUND);
+            }
+            Items item = itemOpt.get();
+            dbItem.setItem(item);
+            dbItem.setProductTotalPrice(item.getPrice() * dtoInvoiceItemsIU.getProductQuantity());
+        }
+
+        InvoiceItems saved = invoiceItemsRepository.save(dbItem);
+        return mapToDto(saved);
     }
 
+    private DtoInvoiceItems mapToDto(InvoiceItems item) {
+        DtoInvoiceItems dto = new DtoInvoiceItems();
+        BeanUtils.copyProperties(item, dto);
 
+        if (item.getItem() != null) {
+            DtoItems dtoItem = new DtoItems();
+            BeanUtils.copyProperties(item.getItem(), dtoItem);
+            dto.setItem(List.of(dtoItem));
+        } else {
+            dto.setItem(new ArrayList<>());
+        }
+        return dto;
+    }
 }

@@ -1,6 +1,5 @@
-package com.erenyaman.dto;
+package com.erenyaman.Dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 
@@ -16,4 +15,6 @@ public class DtoCustomerIU {
 
     @NotEmpty(message = "Last name cannot be left blank!")
     private String last_name;
+
+
 }

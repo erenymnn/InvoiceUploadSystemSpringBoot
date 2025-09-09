@@ -1,4 +1,4 @@
-package com.erenyaman.entites;
+package com.erenyaman.Entites;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

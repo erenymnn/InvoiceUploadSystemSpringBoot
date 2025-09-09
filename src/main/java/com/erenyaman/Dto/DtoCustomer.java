@@ -1,4 +1,4 @@
-package com.erenyaman.dto;
+package com.erenyaman.Dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,7 +10,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class DtoCustomer {//onetomany invoice bağlıcam
+public class DtoCustomer {
 
     private Integer id;
 
@@ -20,5 +20,6 @@ public class DtoCustomer {//onetomany invoice bağlıcam
 
     private String last_name;
 
-    private List<DtoInvoices> invoices= new ArrayList<>();
+    //dto oldugu icin sadece veriyi tasımak icin kullanıyoruz
+    private List<DtoInvoices> invoices= new ArrayList<>(); // arraylist yapma sebebimiz null gelmesin her zaman liste olsun.
 }

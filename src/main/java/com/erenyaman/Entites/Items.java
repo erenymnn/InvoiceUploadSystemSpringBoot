@@ -1,10 +1,11 @@
-package com.erenyaman.entites;
+package com.erenyaman.Entites;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -28,6 +29,11 @@ public class Items {
     @Column(name = "price")
     private double price;
 
+    //cascade = CascadeType.ALL → item silindiğinde bağlı invoiceitems otomatik silinir.
+    // orphanRemoval = true → ilişkisi kopan invoiceitems’lar silinir.
+
+    @OneToMany(mappedBy = "item", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<InvoiceItems> invoiceItems = new ArrayList<>();
 
 
 

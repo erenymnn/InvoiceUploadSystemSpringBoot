@@ -1,4 +1,4 @@
-package com.erenyaman.dto;
+package com.erenyaman.Dto;
 
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
@@ -26,5 +26,8 @@ public class DtoInvoicesIU {
     @NotNull(message = "Total cannot be null!")
     @Min(value = 0, message = "Total must be greater than or equal to 0.")
     private Double totalBeforediscount;
+
+    @NotNull(message = "Customer TCKN cannot be null!")
+    private String customerTckn;
 
 }

@@ -8,11 +8,11 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 
 @SpringBootApplication
-@EntityScan(basePackages = {"com.erenyaman.entites"})
+@EntityScan(basePackages = {"com.erenyaman.Entites"})
 @ComponentScan(basePackages = {"com.erenyaman"})
 @EnableJpaRepositories(basePackages = {"com.erenyaman.Repository"})
 public class InvoiceUploadSystemApplication {
-
+//tomcat ile bizim adresimizi otomatik tanımlıyor.
     public static void main(String[] args) {
         SpringApplication.run(InvoiceUploadSystemApplication.class, args);
     }

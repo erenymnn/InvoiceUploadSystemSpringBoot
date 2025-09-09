@@ -1,19 +1,21 @@
 package com.erenyaman.Controller;
 
-import com.erenyaman.dto.DtoCustomer;
-import com.erenyaman.dto.DtoCustomerIU;
+import com.erenyaman.Dto.DtoCustomer;
+import com.erenyaman.Dto.DtoCustomerIU;
 
 import java.util.List;
 
 public interface ICustomerController {
 
-    public List<DtoCustomer> getAllCustomers();
+    List<DtoCustomer> getAllCustomers();
 
-    public DtoCustomer saveCustomer(DtoCustomerIU dtoCustomerIU);
+    DtoCustomer saveCustomer(DtoCustomerIU dtoCustomerIU); // dto yapma sebebimiz sadece ihtiyacımız olan alanlar
 
-    public DtoCustomer getCustomerById(Integer id);
+    // TCKN ile çağırma
+    DtoCustomer getCustomerByTckn(String tckn);
 
-    public DtoCustomer updateCustomer(Integer id,DtoCustomerIU dtoCustomerIU);
+    DtoCustomer updateCustomerByTckn(String tckn, DtoCustomerIU dtoCustomerIU);
 
-    public void deleteCustomer(Integer id);
+    // TCKN ile silme
+    void deleteCustomerByTckn(String tckn);
 }

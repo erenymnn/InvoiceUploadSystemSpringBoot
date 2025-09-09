@@ -2,8 +2,8 @@ package com.erenyaman.Controller.impl;
 
 import com.erenyaman.Controller.IItemsController;
 import com.erenyaman.Service.ItemsService;
-import com.erenyaman.dto.DtoItems;
-import com.erenyaman.dto.DtoItemsIU;
+import com.erenyaman.Dto.DtoItems;
+import com.erenyaman.Dto.DtoItemsIU;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -28,21 +28,21 @@ public class ItemsControllerimpl implements IItemsController {
         return itemsService.getAllItems();
     }
 
-    @GetMapping("/list/{id}")
+    @GetMapping("/detail/{name}")
     @Override
-    public DtoItems getItemById(@PathVariable(name = "id") Integer id) {
-        return itemsService.getItemById(id);
+    public DtoItems getItemByName(@PathVariable(name = "name") String name) {
+        return itemsService.getItemByName(name);
     }
 
-    @DeleteMapping("/delete/{id}")
+    @DeleteMapping("/delete/{name}")
     @Override
-    public void deleteItem(@PathVariable(name = "id")Integer id) {
-   itemsService.deleteItem(id);
+    public void deleteItem(@PathVariable(name = "name")String name) {
+      itemsService.deleteItem(name);
     }
 
-    @PutMapping("/update/{id}")
+    @PutMapping("/update/{name}")
     @Override
-    public DtoItems updateItem(@PathVariable(name = "id")Integer id,@RequestBody  DtoItemsIU dtoItemsIU) {
-        return itemsService.updateItem(id, dtoItemsIU);
+    public DtoItems updateItem(@PathVariable(name = "name")String name,@RequestBody  DtoItemsIU dtoItemsIU) {
+        return itemsService.updateItem(name, dtoItemsIU);
     }
 }

@@ -1,19 +1,29 @@
 package com.erenyaman.Service;
 
-import com.erenyaman.dto.DtoCustomer;
-import com.erenyaman.dto.DtoCustomerIU;
+import com.erenyaman.Dto.DtoCustomer;
+import com.erenyaman.Dto.DtoCustomerIU;
 
 import java.util.List;
 
 public interface ICustomerService {
 
-    public List<DtoCustomer> getAllCustomers();
+    List<DtoCustomer> getAllCustomers();
 
-    public DtoCustomer saveCustomer(DtoCustomerIU dtoCustomerIU);
+    DtoCustomer saveCustomer(DtoCustomerIU dtoCustomerIU);//Kullanıcıdan veya API’den gelen veri buradan gelir.
 
-    public DtoCustomer getCustomerById(int id);
+    // TCKN ile çağırma
+    DtoCustomer getCustomerByTckn(String tckn);
 
-    public DtoCustomer updateCustomer(Integer id,DtoCustomerIU dtoCustomerIU);
+    // TCKN ile güncelleme
+    DtoCustomer updateCustomerByTckn(String tckn, DtoCustomerIU dtoCustomerIU);
 
-    public void deleteCustomer(Integer id);
+    // TCKN ile silme
+    void deleteCustomerByTckn(String tckn);
+
+/*
+    IU (Input) → API’den gelen veri.
+
+    DTO → API’ye döndürülecek veri, entity gizliliği sağlar.
+
+ */
 }

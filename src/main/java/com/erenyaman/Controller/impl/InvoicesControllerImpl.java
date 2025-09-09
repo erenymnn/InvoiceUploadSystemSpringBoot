@@ -2,14 +2,14 @@ package com.erenyaman.Controller.impl;
 
 import com.erenyaman.Controller.IInvoicesController;
 import com.erenyaman.Service.IInvoicesService;
-import com.erenyaman.dto.DtoInvoices;
-import com.erenyaman.dto.DtoInvoicesIU;
+import com.erenyaman.Dto.DtoInvoices;
+import com.erenyaman.Dto.DtoInvoicesIU;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
+//restcontroller otomatik json formatında veri dondurur.
 @RestController
 @RequestMapping("/rest/api/invoice")
 public class InvoicesControllerImpl implements IInvoicesController {
@@ -17,37 +17,44 @@ public class InvoicesControllerImpl implements IInvoicesController {
     @Autowired
     private IInvoicesService invoiceService;
 
-    @PostMapping(path = "/save")
+    // Yeni fatura kaydet
+    @PostMapping("/save")
     @Override
-    public DtoInvoices saveInvoices(@RequestBody @Valid DtoInvoicesIU dtoInvoicesIU) {
-
-        return invoiceService.saveInvoice(dtoInvoicesIU);
-
-
+    public DtoInvoices saveInvoice(@RequestBody @Valid DtoInvoicesIU invoiceIU) {
+        return invoiceService.saveInvoice(invoiceIU);
     }
 
+    // Tüm faturaları listele
     @GetMapping("/list")
     @Override
     public List<DtoInvoices> getAllInvoices() {
         return invoiceService.getAllInvoices();
     }
 
-    @GetMapping("/list/{id}")
+    // Fatura güncelle
+    @PutMapping("/update/{series}")
     @Override
-    public DtoInvoices getInvoiceById(@PathVariable(name = "id") Integer id) {
-        return invoiceService.getInvoiceById(id);
+    public DtoInvoices updateInvoice(@PathVariable("series") String series,
+                                     @RequestBody DtoInvoicesIU dtoInvoicesIU) {
+        return invoiceService.updateInvoice(series, dtoInvoicesIU);
     }
 
-    @DeleteMapping("/delete/{id}")
+    // TCKN ile faturaları getir
+    @GetMapping("/detail/{tckn}")
     @Override
-    public void deleteInvoice(@PathVariable(name = "id")Integer id) {
-    invoiceService.deleteInvoice(id);
-    }
-    @PutMapping("/update/{id}")
-    @Override
-    public DtoInvoices updateInvoice(@PathVariable(name = "id")Integer id, @RequestBody DtoInvoicesIU dtoInvoicesIU) {
-        return invoiceService.updateInvoice(id, dtoInvoicesIU);
+    public List<DtoInvoices> getInvoicesByCustomerTckn(@PathVariable("tckn") String tckn) {
+        return invoiceService.getInvoicesByCustomerTckn(tckn);
     }
 
-
+    // Series ile fatura sil
+    @DeleteMapping("/delete/{series}")
+    @Override
+    public void deleteInvoice(@PathVariable("series") String series) {
+        try {
+            invoiceService.deleteInvoice(series);
+        } catch (IllegalArgumentException e) {
+            // Burada basitçe exception fırlatıyoruz
+            throw new RuntimeException("Silme işlemi başarısız: " + e.getMessage());
+        }
+    }
 }

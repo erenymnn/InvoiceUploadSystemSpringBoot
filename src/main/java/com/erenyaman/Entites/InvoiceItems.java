@@ -1,4 +1,4 @@
-package com.erenyaman.entites;
+package com.erenyaman.Entites;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -21,7 +21,7 @@ public class InvoiceItems {
     private Integer productQuantity;
 
     @Column(name="productTotal")
-    private Double productTotal;
+    private Double productTotalPrice;
 
     @ManyToOne
     @JoinColumn(name = "invoice_id")

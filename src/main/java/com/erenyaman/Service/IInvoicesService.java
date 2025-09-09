@@ -1,19 +1,21 @@
 package com.erenyaman.Service;
 
-import com.erenyaman.dto.DtoInvoices;
-import com.erenyaman.dto.DtoInvoicesIU;
+import com.erenyaman.Dto.DtoInvoices;
+import com.erenyaman.Dto.DtoInvoicesIU;
 
 import java.util.List;
 
 public interface IInvoicesService {
 
-    public DtoInvoices saveInvoice(DtoInvoicesIU invoice);
+    DtoInvoices saveInvoice(DtoInvoicesIU invoice);
 
-   public List<DtoInvoices> getAllInvoices();
+    List<DtoInvoices> getAllInvoices();
 
-   public DtoInvoices getInvoiceById(Integer id);
+    DtoInvoices updateInvoice(String series, DtoInvoicesIU dtoInvoicesIU);
 
-   public void deleteInvoice(Integer id);
+    // Series ile fatura silme
+    void deleteInvoice(String series);
 
-   public DtoInvoices updateInvoice(Integer id,DtoInvoicesIU dtoInvoicesIU);
+    // İsteğe bağlı: Series ile faturayı getirme
+   List<DtoInvoices> getInvoicesByCustomerTckn(String tckn);
 }
